@@ -181,8 +181,19 @@ final class TicketsHandler
         if (!empty($params['topicId'])) {
             $vars['topicId'] = (int)$params['topicId'];
         }
-        if (!empty($params['priority'])) {
-            $vars['priorityId'] = (int)$params['priority'];
+        // The ticket form field is named "priority" and is required; osTicket
+        // reads $vars['priority'] (not "priorityId"). Without an explicit value
+        // fall back to the help topic's priority, then the system default.
+        $priority = !empty($params['priority']) ? (int)$params['priority'] : 0;
+        if ($priority <= 0 && !empty($vars['topicId']) && ($topic = \Topic::lookup($vars['topicId']))) {
+            $priority = (int)$topic->getPriorityId();
+        }
+        if ($priority <= 0 && ($cfg = $GLOBALS['cfg'] ?? null)) {
+            $priority = (int)$cfg->getDefaultPriorityId();
+        }
+        if ($priority > 0) {
+            $vars['priority'] = $priority;
+            $vars['priorityId'] = $priority;
         }
         if ($vars['email'] === '') {
             // osTicket requires a submitter e-mail; use a system fallback.
