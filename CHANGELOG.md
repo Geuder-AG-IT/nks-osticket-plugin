@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- `tickets.create` failed with 422 "Priority Level is required": the priority was
+  passed as `priorityId`, but the ticket form reads `priority`. It is now set
+  as `priority`; without a value the help topic's priority, then the system
+  default, is used.
+
 ## [1.4.0] - 2026-10-30
 
 ### Added
